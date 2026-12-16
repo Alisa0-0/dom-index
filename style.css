@@ -154,7 +154,7 @@ input[type="text"]:focus, textarea:focus, select:focus {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  margin-bottom: 16px;
+  margin-bottom: 10px;
 }
 
 .slider-header {
@@ -172,6 +172,17 @@ input[type="text"]:focus, textarea:focus, select:focus {
 input[type="range"] {
   width: 100%;
   cursor: pointer;
+}
+
+.criteria-expansion-note {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  background: #f8fafc;
+  border: 1px dashed var(--border);
+  border-radius: 6px;
+  padding: 7px 10px;
+  margin-bottom: 14px;
+  text-align: center;
 }
 
 .form-actions {
@@ -331,8 +342,8 @@ input[type="range"] {
   position: absolute;
   top: 0;
   bottom: 0;
-  left: 12%;
-  width: 65px;
+  left: 10%;
+  width: 55px;
   background: #bae6fd;
   transform: skewX(-12deg);
 }
@@ -348,7 +359,29 @@ input[type="range"] {
   color: #166534;
   font-size: 0.85rem;
   font-weight: 600;
-  opacity: 0.8;
+  opacity: 0.85;
+}
+
+.mock-factory {
+  position: absolute;
+  background: #e2e8f0;
+  border: 2px solid #64748b;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: #334155;
+  font-size: 0.82rem;
+  font-weight: 700;
+  box-shadow: 0 3px 8px rgba(15, 23, 42, 0.12);
+}
+
+.mock-factory::before {
+  content: "🏭";
+  font-size: 1.3rem;
+  line-height: 1;
 }
 
 .mock-road-h {
@@ -364,6 +397,7 @@ input[type="range"] {
   padding-left: 25%;
   font-size: 0.75rem;
   color: #64748b;
+  z-index: 2;
 }
 
 .mock-road-v {
@@ -380,6 +414,7 @@ input[type="range"] {
   padding-top: 15%;
   font-size: 0.75rem;
   color: #64748b;
+  z-index: 2;
 }
 
 .map-marker {
