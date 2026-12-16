@@ -1,23 +1,31 @@
 const DEFAULT_HOUSES = [
   {
     id: '1',
-    address: 'Парковый пер., 4',
-    x: 32,
-    y: 35,
-    scores: { eco: 9, transport: 7, infra: 8, quiet: 9, building: 8 },
-    notes: 'Окна выходят прямо на парк, очень тихо.'
+    address: 'Зелёный двор, 8',
+    x: 28,
+    y: 24,
+    scores: { eco: 9, transport: 8, infra: 9, quiet: 9, building: 9 },
+    notes: 'Рядом городской парк, зелёный и спокойный район.'
   },
   {
     id: '2',
-    address: 'Проспект Мира, 45',
-    x: 62,
-    y: 52,
-    scores: { eco: 4, transport: 10, infra: 9, quiet: 3, building: 7 },
-    notes: 'Рядом метро и ТЦ, но шумно от проспекта.'
+    address: 'Солнечный бульвар, 14',
+    x: 74,
+    y: 26,
+    scores: { eco: 6, transport: 7, infra: 7, quiet: 6, building: 6 },
+    notes: 'Средние показатели по району, вдали от дорог.'
+  },
+  {
+    id: '3',
+    address: 'Заводская ул., 3',
+    x: 76,
+    y: 84,
+    scores: { eco: 2, transport: 5, infra: 4, quiet: 2, building: 4 },
+    notes: 'Рядом расположен завод, низкая оценка экологии и тишины.'
   }
 ];
 
-let houses = JSON.parse(localStorage.getItem('city_houses')) || DEFAULT_HOUSES;
+let houses = JSON.parse(localStorage.getItem('city_houses_v2')) || DEFAULT_HOUSES;
 let selectedHouseId = null;
 let isAddingMode = false;
 let pendingCoords = null;
@@ -165,7 +173,7 @@ function renderHousesList() {
 }
 
 function saveToStorage() {
-  localStorage.setItem('city_houses', JSON.stringify(houses));
+  localStorage.setItem('city_houses_v2', JSON.stringify(houses));
   renderMarkers();
   renderHousesList();
 }
