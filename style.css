@@ -3,13 +3,13 @@
   --bg-panel: #ffffff;
   --text-main: #1e293b;
   --text-muted: #64748b;
-  --primary: #334155;
-  --primary-hover: #1e293b;
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
   --border: #e2e8f0;
-  --building-fill: #c7ced8;
-  --building-stroke: #8c97a8;
-  --building-hover: #a8b3c2;
-  --building-selected: #475569;
+  --score-high: #16a34a;
+  --score-mid: #eab308;
+  --score-low: #dc2626;
+  --score-zero: #94a3b8;
 }
 
 * {
@@ -31,9 +31,8 @@ body {
   height: 100vh;
 }
 
-/* Боковая панель */
 .sidebar {
-  width: 370px;
+  width: 375px;
   background: var(--bg-panel);
   border-right: 1px solid var(--border);
   display: flex;
@@ -72,17 +71,16 @@ body {
   font-weight: 600;
   color: var(--text-muted);
   cursor: pointer;
-  transition: 0.2s;
 }
 
 .tab-btn.active {
-  color: var(--text-main);
-  border-bottom-color: var(--text-main);
+  color: var(--primary);
+  border-bottom-color: var(--primary);
 }
 
 .tab-content {
   display: none;
-  padding: 20px;
+  padding: 18px 20px;
   overflow-y: auto;
   flex: 1;
 }
@@ -91,7 +89,6 @@ body {
   display: block;
 }
 
-/* Карточка итогового балла (серый нейтральный режим) */
 .score-card {
   display: flex;
   align-items: center;
@@ -100,21 +97,22 @@ body {
   padding: 14px;
   border-radius: 10px;
   border: 1px solid var(--border);
-  margin-bottom: 18px;
+  margin-bottom: 16px;
 }
 
 .score-circle {
   width: 52px;
   height: 52px;
   border-radius: 50%;
-  background: #94a3b8;
+  background: var(--score-zero);
   color: #fff;
-  font-size: 1.25rem;
+  font-size: 1.2rem;
   font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  transition: background 0.25s;
 }
 
 .score-info {
@@ -138,12 +136,12 @@ body {
   margin-bottom: 6px;
 }
 
-input[type="text"], textarea {
+input[type="text"], textarea, select {
   width: 100%;
-  padding: 9px 12px;
+  padding: 8px 11px;
   border: 1px solid var(--border);
   border-radius: 6px;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   background: #fff;
 }
 
@@ -153,23 +151,25 @@ input[readonly] {
   font-weight: 600;
 }
 
-input[type="text"]:focus, textarea:focus {
-  outline: none;
-  border-color: var(--primary);
+.env-context {
+  margin-top: 6px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.35;
 }
 
 .sliders-group {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 11px;
   margin-bottom: 10px;
 }
 
 .slider-header {
   display: flex;
   justify-content: space-between;
-  font-size: 0.85rem;
-  margin-bottom: 4px;
+  font-size: 0.84rem;
+  margin-bottom: 3px;
 }
 
 .slider-val {
@@ -180,11 +180,11 @@ input[type="text"]:focus, textarea:focus {
 input[type="range"] {
   width: 100%;
   cursor: pointer;
-  accent-color: #475569;
+  accent-color: var(--primary);
 }
 
 .criteria-expansion-note {
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   color: var(--text-muted);
   background: #f8fafc;
   border: 1px dashed var(--border);
@@ -194,38 +194,48 @@ input[type="range"] {
   text-align: center;
 }
 
+.form-actions {
+  display: flex;
+  gap: 8px;
+}
+
 .btn {
-  width: 100%;
-  padding: 10px 16px;
+  padding: 10px 14px;
   border: none;
   border-radius: 6px;
   font-weight: 600;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   cursor: pointer;
-  transition: 0.2s;
 }
 
 .btn-primary {
   background: var(--primary);
   color: #fff;
+  flex: 1;
 }
 
 .btn-primary:hover {
   background: var(--primary-hover);
 }
 
-/* Список домов */
+.btn-secondary {
+  background: #e2e8f0;
+  color: var(--text-main);
+}
+
 .filter-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
   margin-bottom: 12px;
 }
 
 .house-item {
-  padding: 11px 12px;
+  padding: 10px 12px;
   border: 1px solid var(--border);
   border-radius: 8px;
   margin-bottom: 8px;
   cursor: pointer;
-  transition: 0.15s;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -238,19 +248,17 @@ input[type="range"] {
 
 .house-item-title {
   font-weight: 600;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
 }
 
 .house-badge {
   padding: 3px 8px;
   border-radius: 6px;
-  background: #94a3b8;
   color: #fff;
   font-weight: 700;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
 }
 
-/* Область карты */
 .map-area {
   flex: 1;
   position: relative;
@@ -297,40 +305,38 @@ input[type="range"] {
   font-size: 0.82rem;
 }
 
-.ctrl-btn:hover {
-  background: #fff;
-}
-
 .map-legend {
-  background: rgba(255, 255, 255, 0.94);
+  background: rgba(255, 255, 255, 0.95);
   border: 1px solid var(--border);
   padding: 8px 12px;
   border-radius: 8px;
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
-  font-size: 0.78rem;
-  color: var(--text-main);
+  gap: 10px;
+  font-size: 0.76rem;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
 }
 
 .legend-item {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
 }
 
 .legend-item i {
   display: inline-block;
-  width: 12px;
-  height: 12px;
+  width: 11px;
+  height: 11px;
   border-radius: 3px;
 }
 
-.lg-house { background: var(--building-fill); border: 1px solid var(--building-stroke); }
+.lg-high { background: var(--score-high); }
+.lg-mid { background: var(--score-mid); }
+.lg-low { background: var(--score-low); }
+.lg-zero { background: var(--score-zero); }
 .lg-park { background: #d8e3dc; border: 1px solid #b3c7ba; }
-.lg-metro { background: #334155; border-radius: 50% !important; }
-.lg-ind { background: rgba(100, 116, 139, 0.25); border: 1px dashed #64748b; }
+.lg-metro { background: #2563eb; border-radius: 50% !important; }
+.lg-ind { background: rgba(239, 68, 68, 0.2); border: 1px dashed #64748b; }
 
 .map-viewport {
   width: 100%;
@@ -350,24 +356,23 @@ input[type="range"] {
   transform-origin: center center;
 }
 
-/* SVG стили */
 .building-shape {
-  fill: var(--building-fill);
-  stroke: var(--building-stroke);
-  stroke-width: 1.8;
+  stroke: #1e293b;
+  stroke-opacity: 0.45;
+  stroke-width: 1.5;
   cursor: pointer;
-  transition: fill 0.15s, stroke 0.15s;
+  transition: fill-opacity 0.15s, stroke-width 0.15s;
 }
 
 .building-shape:hover {
-  fill: var(--building-hover);
-  stroke: #334155;
+  fill-opacity: 0.82;
+  stroke-opacity: 0.9;
+  stroke-width: 2.2;
 }
 
 .building-shape.selected {
-  fill: var(--building-selected);
   stroke: #0f172a;
-  stroke-width: 2.5;
+  stroke-width: 3;
 }
 
 .road-label {
@@ -390,7 +395,6 @@ input[type="range"] {
   font-size: 11px;
   font-weight: 700;
   fill: #334155;
-  letter-spacing: 0.5px;
   pointer-events: none;
 }
 
