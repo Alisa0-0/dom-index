@@ -87,7 +87,6 @@ const DISTRICT_BUILDINGS = [
     path: 'M 1178 886 H 1420 V 1008 H 1368 V 932 H 1230 V 1008 H 1178 Z' }
 ];
 
-// Стартовые данные: отдельно scores (критерии 0-10) и stars (отзыв 1-5 звёзд)
 const INITIAL_REVIEWS = {
   b9: [
     { scores: { eco: 9, transport: 8, infra: 9, quiet: 8, building: 9 }, stars: 5, comment: 'Отличный вид на парк, чистый двор.', date: '10.12.2026' },
@@ -158,6 +157,12 @@ let houses = loadHousesState();
 let selectedHouseId = null;
 let selectedStars = 0;
 
+// Элементы интерфейса и мобильной выдвижной панели
+const sidebar = document.getElementById('sidebar');
+const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+const closeSidebarBtn = document.getElementById('close-sidebar-btn');
+const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+
 const buildingsLayer = document.getElementById('buildings-layer');
 const houseForm = document.getElementById('house-form');
 const housesListEl = document.getElementById('houses-list');
@@ -169,7 +174,25 @@ const reviewsAvgLabelEl = document.getElementById('reviews-avg-label');
 const starButtons = document.querySelectorAll('.star-btn');
 const starPickerLabelEl = document.getElementById('star-picker-label');
 
-// Расчёт среднего по критериям (0-10)
+function isMobileView() {
+  return window.innerWidth <= 768;
+}
+
+function openSidebar() {
+  if (!isMobileView()) return;
+  sidebar.classList.add('open');
+  sidebarBackdrop.classList.add('open');
+}
+
+function closeSidebar() {
+  sidebar.classList.remove('open');
+  sidebarBackdrop.classList.remove('open');
+}
+
+closeSidebarBtn.addEventListener('click', closeSidebar);
+sidebarBackdrop.addEventListener('click', closeSidebar);
+mobileMenuBtn.addEventListener('click', openSidebar);
+
 function calculateCriteriaAverage(scores) {
   const sum = criteriaIds.reduce((acc, id) => acc + Number(scores[id] || 0), 0);
   return sum / criteriaIds.length;
@@ -181,7 +204,6 @@ function calculateHouseCriteriaAverage(house) {
   return Number((total / house.reviews.length).toFixed(1));
 }
 
-// Расчёт среднего 5-звёздочного рейтинга от комментаторов
 function calculateHouseStarsStats(house) {
   const rated = (house.reviews || []).filter(r => r.stars >= 1 && r.stars <= 5);
   if (rated.length === 0) return { avg: 0, count: 0 };
@@ -308,7 +330,6 @@ function renderHouseSummary(house) {
     .join('');
 }
 
-// Подсветка домов строго по рейтингу критериев
 function renderBuildings() {
   buildingsLayer.innerHTML = '';
 
@@ -357,6 +378,7 @@ function selectHouse(id) {
   renderHouseSummary(house);
   renderBuildings();
   renderHousesList();
+  openSidebar();
 }
 
 function renderHousesList() {
@@ -461,6 +483,7 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
 document.getElementById('search-input').addEventListener('input', renderHousesList);
 document.getElementById('filter-index').addEventListener('change', renderHousesList);
 
+// Масштабирование и панорамирование (мышь + тач)
 const mapViewport = document.getElementById('map-viewport');
 const districtMap = document.getElementById('district-map');
 
@@ -471,7 +494,7 @@ function applyTransform() {
 }
 
 document.getElementById('zoom-in').addEventListener('click', () => {
-  scale = Math.min(scale + 0.25, 2.8);
+  scale = Math.min(scale + 0.25, 3.0);
   applyTransform();
 });
 
@@ -488,7 +511,7 @@ document.getElementById('zoom-reset').addEventListener('click', () => {
 mapViewport.addEventListener('wheel', (e) => {
   e.preventDefault();
   const delta = e.deltaY > 0 ? -0.1 : 0.1;
-  scale = Math.min(Math.max(scale + delta, 0.7), 2.8);
+  scale = Math.min(Math.max(scale + delta, 0.7), 3.0);
   applyTransform();
 });
 
@@ -508,6 +531,31 @@ window.addEventListener('mousemove', (e) => {
 
 window.addEventListener('mouseup', () => {
   isDragging = false;
+});
+
+// Поддержка перетаскивания пальцем на телефоне
+mapViewport.addEventListener('touchstart', (e) => {
+  if (e.touches.length !== 1 || e.target.classList.contains('building-shape')) return;
+  isDragging = true;
+  startX = e.touches[0].clientX - panX;
+  startY = e.touches[0].clientY - panY;
+}, { passive: true });
+
+mapViewport.addEventListener('touchmove', (e) => {
+  if (!isDragging || e.touches.length !== 1) return;
+  panX = e.touches[0].clientX - startX;
+  panY = e.touches[0].clientY - startY;
+  applyTransform();
+}, { passive: true });
+
+mapViewport.addEventListener('touchend', () => {
+  isDragging = false;
+});
+
+window.addEventListener('resize', () => {
+  if (!isMobileView()) {
+    closeSidebar();
+  }
 });
 
 updateSliderLabels();
