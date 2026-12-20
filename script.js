@@ -119,33 +119,37 @@ const INITIAL_REVIEWS = {
 };
 
 const criteriaIds = ['eco', 'transport', 'infra', 'quiet', 'building'];
-const STORAGE_KEY = 'city_district_v6';
+const STORAGE_KEY = 'city_district_v6_cache';
 
-function loadHousesState() {
-  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-  return DISTRICT_BUILDINGS.map(b => {
-    const rawReviews = Array.isArray(saved[b.id]?.reviews)
-      ? saved[b.id].reviews
-      : (INITIAL_REVIEWS[b.id] || []);
-    return {
-      ...b,
-      reviews: rawReviews.map(r => ({
-        scores: {
-          eco: Number(r.scores?.eco || 0),
-          transport: Number(r.scores?.transport || 0),
-          infra: Number(r.scores?.infra || 0),
-          quiet: Number(r.scores?.quiet || 0),
-          building: Number(r.scores?.building || 0)
-        },
-        stars: Number(r.stars || 0),
-        comment: String(r.comment || ''),
-        date: String(r.date || '')
-      }))
-    };
-  });
+const SUPABASE_URL = 'https://vxglxfbaevpzziivuyfb.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ4Z2x4ZmJhZXZwenppaXZ1eWZiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3OTgwNTUsImV4cCI6MjExMzM3NDA1NX0.XMLvR9n_fleiTUb7j7eSHUaWPpRmzCnicwaqSycKR7U';
+const REVIEWS_ENDPOINT = `${SUPABASE_URL}/rest/v1/house_reviews`;
+
+function supabaseHeaders(extra = {}) {
+  return {
+    apikey: SUPABASE_ANON_KEY,
+    Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+    'Content-Type': 'application/json',
+    ...extra
+  };
 }
 
-function saveToStorage() {
+function normalizeReview(r) {
+  return {
+    scores: {
+      eco: Number(r.scores?.eco || 0),
+      transport: Number(r.scores?.transport || 0),
+      infra: Number(r.scores?.infra || 0),
+      quiet: Number(r.scores?.quiet || 0),
+      building: Number(r.scores?.building || 0)
+    },
+    stars: Number(r.stars || 0),
+    comment: String(r.comment || ''),
+    date: String(r.date || r.review_date || '')
+  };
+}
+
+function saveLocalCache() {
   const data = {};
   houses.forEach(h => {
     data[h.id] = { reviews: h.reviews };
@@ -153,11 +157,55 @@ function saveToStorage() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
 }
 
-let houses = loadHousesState();
+function loadLocalFallbackHouses() {
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+  return DISTRICT_BUILDINGS.map(b => {
+    const rawReviews = Array.isArray(saved[b.id]?.reviews)
+      ? saved[b.id].reviews
+      : (INITIAL_REVIEWS[b.id] || []);
+    return {
+      ...b,
+      reviews: rawReviews.map(normalizeReview)
+    };
+  });
+}
+
+async function fetchAllReviewsFromCloud() {
+  const res = await fetch(`${REVIEWS_ENDPOINT}?select=*&order=created_at.asc`, {
+    headers: supabaseHeaders()
+  });
+  if (!res.ok) throw new Error(`Supabase GET ${res.status}`);
+  return res.json();
+}
+
+async function insertReviewToCloud(houseId, review) {
+  const res = await fetch(REVIEWS_ENDPOINT, {
+    method: 'POST',
+    headers: supabaseHeaders({ Prefer: 'return=representation' }),
+    body: JSON.stringify({
+      house_id: houseId,
+      scores: review.scores,
+      stars: review.stars,
+      comment: review.comment,
+      review_date: review.date
+    })
+  });
+  if (!res.ok) throw new Error(`Supabase POST ${res.status}`);
+  return res.json();
+}
+
+async function deleteHouseReviewsFromCloud(houseId) {
+  const res = await fetch(`${REVIEWS_ENDPOINT}?house_id=eq.${encodeURIComponent(houseId)}`, {
+    method: 'DELETE',
+    headers: supabaseHeaders()
+  });
+  if (!res.ok) throw new Error(`Supabase DELETE ${res.status}`);
+}
+
+let houses = loadLocalFallbackHouses();
 let selectedHouseId = null;
 let selectedStars = 0;
 
-// Элементы интерфейса и мобильной выдвижной панели
 const sidebar = document.getElementById('sidebar');
 const sidebarBackdrop = document.getElementById('sidebar-backdrop');
 const closeSidebarBtn = document.getElementById('close-sidebar-btn');
@@ -165,6 +213,7 @@ const mobileMenuBtn = document.getElementById('mobile-menu-btn');
 
 const buildingsLayer = document.getElementById('buildings-layer');
 const houseForm = document.getElementById('house-form');
+const saveBtn = document.getElementById('save-btn');
 const housesListEl = document.getElementById('houses-list');
 const housesCountEl = document.getElementById('houses-count');
 const reviewsListEl = document.getElementById('reviews-list');
@@ -422,7 +471,7 @@ criteriaIds.forEach(id => {
   document.getElementById(`crit-${id}`).addEventListener('input', updateSliderLabels);
 });
 
-houseForm.addEventListener('submit', (e) => {
+houseForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   if (!selectedHouseId) return;
 
@@ -435,19 +484,31 @@ houseForm.addEventListener('submit', (e) => {
   });
   const comment = document.getElementById('house-notes').value.trim();
   const date = new Date().toLocaleDateString('ru-RU');
+  const newReview = normalizeReview({ scores, stars: selectedStars, comment, date });
 
-  house.reviews.push({ scores, stars: selectedStars, comment, date });
+  house.reviews.push(newReview);
   document.getElementById('house-notes').value = '';
   selectedStars = 0;
   updateStarPickerUI();
+  saveLocalCache();
 
-  saveToStorage();
   renderHouseSummary(house);
   renderBuildings();
   renderHousesList();
+
+  saveBtn.disabled = true;
+  saveBtn.textContent = 'Сохраняем...';
+  try {
+    await insertReviewToCloud(house.id, newReview);
+  } catch (err) {
+    console.warn('Не удалось отправить в облако, сохранено локально:', err);
+  } finally {
+    saveBtn.disabled = false;
+    saveBtn.textContent = 'Отправить оценку';
+  }
 });
 
-document.getElementById('reset-btn').addEventListener('click', () => {
+document.getElementById('reset-btn').addEventListener('click', async () => {
   criteriaIds.forEach(id => {
     document.getElementById(`crit-${id}`).value = 0;
   });
@@ -460,11 +521,21 @@ document.getElementById('reset-btn').addEventListener('click', () => {
   const house = houses.find(h => h.id === selectedHouseId);
   if (!house) return;
 
+  const ok = window.confirm(`Очистить историю оценок и отзывов для дома «${house.address}»?`);
+  if (!ok) return;
+
   house.reviews = [];
-  saveToStorage();
+  saveLocalCache();
+
   renderHouseSummary(house);
   renderBuildings();
   renderHousesList();
+
+  try {
+    await deleteHouseReviewsFromCloud(house.id);
+  } catch (err) {
+    console.warn('Не удалось очистить в облаке:', err);
+  }
 });
 
 function switchTab(tabName) {
@@ -483,7 +554,6 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
 document.getElementById('search-input').addEventListener('input', renderHousesList);
 document.getElementById('filter-index').addEventListener('change', renderHousesList);
 
-// Масштабирование и панорамирование (мышь + тач)
 const mapViewport = document.getElementById('map-viewport');
 const districtMap = document.getElementById('district-map');
 
@@ -533,7 +603,6 @@ window.addEventListener('mouseup', () => {
   isDragging = false;
 });
 
-// Поддержка перетаскивания пальцем на телефоне
 mapViewport.addEventListener('touchstart', (e) => {
   if (e.touches.length !== 1 || e.target.classList.contains('building-shape')) return;
   isDragging = true;
@@ -558,8 +627,62 @@ window.addEventListener('resize', () => {
   }
 });
 
-updateSliderLabels();
-updateStarPickerUI();
-renderHouseSummary(null);
-renderBuildings();
-renderHousesList();
+async function initApp() {
+  updateSliderLabels();
+  updateStarPickerUI();
+  renderHouseSummary(null);
+  renderBuildings();
+  renderHousesList();
+
+  try {
+    const rows = await fetchAllReviewsFromCloud();
+    if (Array.isArray(rows) && rows.length > 0) {
+      const byHouse = {};
+      rows.forEach(row => {
+        if (!byHouse[row.house_id]) byHouse[row.house_id] = [];
+        byHouse[row.house_id].push(normalizeReview(row));
+      });
+      houses = DISTRICT_BUILDINGS.map(b => ({
+        ...b,
+        reviews: byHouse[b.id] || []
+      }));
+      saveLocalCache();
+    } else {
+      // Если таблица в Supabase пока пуста, один раз засеваем стартовые данные
+      houses = DISTRICT_BUILDINGS.map(b => ({
+        ...b,
+        reviews: (INITIAL_REVIEWS[b.id] || []).map(normalizeReview)
+      }));
+      const seedPayload = [];
+      houses.forEach(h => {
+        h.reviews.forEach(rev => {
+          seedPayload.push({
+            house_id: h.id,
+            scores: rev.scores,
+            stars: rev.stars,
+            comment: rev.comment,
+            review_date: rev.date
+          });
+        });
+      });
+      if (seedPayload.length > 0) {
+        await fetch(REVIEWS_ENDPOINT, {
+          method: 'POST',
+          headers: supabaseHeaders({ Prefer: 'return=minimal' }),
+          body: JSON.stringify(seedPayload)
+        });
+      }
+      saveLocalCache();
+    }
+
+    if (selectedHouseId) {
+      renderHouseSummary(houses.find(h => h.id === selectedHouseId) || null);
+    }
+    renderBuildings();
+    renderHousesList();
+  } catch (err) {
+    console.warn('Облако недоступно при старте, используем локальный кэш:', err);
+  }
+}
+
+initApp();
