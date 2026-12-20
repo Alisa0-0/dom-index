@@ -1,15 +1,15 @@
 :root {
-  --bg-main: #f4f6f9;
+  --bg-main: #f1f5f9;
   --bg-panel: #ffffff;
   --text-main: #1e293b;
   --text-muted: #64748b;
-  --primary: #2563eb;
-  --primary-hover: #1d4ed8;
-  --danger: #ef4444;
+  --primary: #334155;
+  --primary-hover: #1e293b;
   --border: #e2e8f0;
-  --score-high: #10b981;
-  --score-mid: #f59e0b;
-  --score-low: #ef4444;
+  --building-fill: #c7ced8;
+  --building-stroke: #8c97a8;
+  --building-hover: #a8b3c2;
+  --building-selected: #475569;
 }
 
 * {
@@ -31,8 +31,9 @@ body {
   height: 100vh;
 }
 
+/* Боковая панель */
 .sidebar {
-  width: 380px;
+  width: 370px;
   background: var(--bg-panel);
   border-right: 1px solid var(--border);
   display: flex;
@@ -48,7 +49,7 @@ body {
 
 .sidebar-header h1 {
   font-size: 1.35rem;
-  color: var(--primary);
+  color: var(--text-main);
 }
 
 .subtitle {
@@ -75,8 +76,8 @@ body {
 }
 
 .tab-btn.active {
-  color: var(--primary);
-  border-bottom-color: var(--primary);
+  color: var(--text-main);
+  border-bottom-color: var(--text-main);
 }
 
 .tab-content {
@@ -90,6 +91,7 @@ body {
   display: block;
 }
 
+/* Карточка итогового балла (серый нейтральный режим) */
 .score-card {
   display: flex;
   align-items: center;
@@ -105,7 +107,7 @@ body {
   width: 52px;
   height: 52px;
   border-radius: 50%;
-  background: var(--score-mid);
+  background: #94a3b8;
   color: #fff;
   font-size: 1.25rem;
   font-weight: 700;
@@ -113,7 +115,6 @@ body {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  transition: background 0.3s;
 }
 
 .score-info {
@@ -137,15 +138,22 @@ body {
   margin-bottom: 6px;
 }
 
-input[type="text"], textarea, select {
+input[type="text"], textarea {
   width: 100%;
   padding: 9px 12px;
   border: 1px solid var(--border);
   border-radius: 6px;
   font-size: 0.9rem;
+  background: #fff;
 }
 
-input[type="text"]:focus, textarea:focus, select:focus {
+input[readonly] {
+  background: #f8fafc;
+  color: var(--text-main);
+  font-weight: 600;
+}
+
+input[type="text"]:focus, textarea:focus {
   outline: none;
   border-color: var(--primary);
 }
@@ -166,12 +174,13 @@ input[type="text"]:focus, textarea:focus, select:focus {
 
 .slider-val {
   font-weight: 700;
-  color: var(--primary);
+  color: var(--text-main);
 }
 
 input[type="range"] {
   width: 100%;
   cursor: pointer;
+  accent-color: #475569;
 }
 
 .criteria-expansion-note {
@@ -185,12 +194,8 @@ input[type="range"] {
   text-align: center;
 }
 
-.form-actions {
-  display: flex;
-  gap: 10px;
-}
-
 .btn {
+  width: 100%;
   padding: 10px 16px;
   border: none;
   border-radius: 6px;
@@ -203,84 +208,54 @@ input[type="range"] {
 .btn-primary {
   background: var(--primary);
   color: #fff;
-  flex: 1;
 }
 
 .btn-primary:hover {
   background: var(--primary-hover);
 }
 
-.btn-danger {
-  background: #fee2e2;
-  color: var(--danger);
-}
-
-.btn-danger:hover {
-  background: #fecaca;
-}
-
-.btn-accent {
-  background: var(--primary);
-  color: #fff;
-  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);
-}
-
-.btn-accent.active {
-  background: var(--score-high);
-}
-
-.hidden {
-  display: none !important;
-}
-
+/* Список домов */
 .filter-bar {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 
 .house-item {
-  padding: 12px;
+  padding: 11px 12px;
   border: 1px solid var(--border);
   border-radius: 8px;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
   cursor: pointer;
-  transition: 0.2s;
+  transition: 0.15s;
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
 
-.house-item:hover {
+.house-item:hover, .house-item.active {
   border-color: var(--primary);
   background: #f8fafc;
 }
 
 .house-item-title {
   font-weight: 600;
-  font-size: 0.95rem;
-}
-
-.house-item-note {
-  font-size: 0.8rem;
-  color: var(--text-muted);
-  margin-top: 3px;
+  font-size: 0.9rem;
 }
 
 .house-badge {
-  padding: 4px 8px;
+  padding: 3px 8px;
   border-radius: 6px;
+  background: #94a3b8;
   color: #fff;
   font-weight: 700;
-  font-size: 0.85rem;
+  font-size: 0.82rem;
 }
 
+/* Область карты */
 .map-area {
   flex: 1;
   position: relative;
   overflow: hidden;
-  background: #e5e9f0;
+  background: #e2e8f0;
 }
 
 .map-toolbar {
@@ -291,7 +266,7 @@ input[type="range"] {
   z-index: 5;
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   pointer-events: none;
 }
 
@@ -299,171 +274,136 @@ input[type="range"] {
   pointer-events: auto;
 }
 
-.map-placeholder-notice {
-  background: rgba(255, 255, 255, 0.92);
-  padding: 8px 14px;
-  border-radius: 20px;
-  font-size: 0.82rem;
+.map-controls {
+  display: flex;
+  gap: 6px;
+}
+
+.ctrl-btn {
+  min-width: 34px;
+  height: 34px;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 1.1rem;
+  font-weight: 600;
   color: var(--text-main);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.ctrl-btn.text-btn {
+  padding: 0 12px;
+  font-size: 0.82rem;
+}
+
+.ctrl-btn:hover {
+  background: #fff;
+}
+
+.map-legend {
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid var(--border);
+  padding: 8px 12px;
+  border-radius: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 0.78rem;
+  color: var(--text-main);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+}
+
+.legend-item {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
-.map-placeholder-notice .dot {
-  width: 8px;
-  height: 8px;
-  background: var(--score-mid);
-  border-radius: 50%;
+.legend-item i {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
 }
 
-.map-canvas {
+.lg-house { background: var(--building-fill); border: 1px solid var(--building-stroke); }
+.lg-park { background: #d8e3dc; border: 1px solid #b3c7ba; }
+.lg-metro { background: #334155; border-radius: 50% !important; }
+.lg-ind { background: rgba(100, 116, 139, 0.25); border: 1px dashed #64748b; }
+
+.map-viewport {
   width: 100%;
   height: 100%;
-  position: relative;
-  user-select: none;
+  cursor: grab;
+  overflow: hidden;
 }
 
-.map-canvas.adding-mode {
-  cursor: crosshair;
+.map-viewport:active {
+  cursor: grabbing;
 }
 
-.map-grid {
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(to right, rgba(0,0,0,0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0,0,0,0.04) 1px, transparent 1px);
-  background-size: 50px 50px;
+#district-map {
+  width: 100%;
+  height: 100%;
+  display: block;
+  transform-origin: center center;
 }
 
-.mock-river {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 10%;
-  width: 55px;
-  background: #bae6fd;
-  transform: skewX(-12deg);
-}
-
-.mock-park {
-  position: absolute;
-  background: #bbf7d0;
-  border: 2px dashed #4ade80;
-  border-radius: 16px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #166534;
-  font-size: 0.85rem;
-  font-weight: 600;
-  opacity: 0.85;
-}
-
-.mock-factory {
-  position: absolute;
-  background: #e2e8f0;
-  border: 2px solid #64748b;
-  border-radius: 10px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  color: #334155;
-  font-size: 0.82rem;
-  font-weight: 700;
-  box-shadow: 0 3px 8px rgba(15, 23, 42, 0.12);
-}
-
-.mock-factory::before {
-  content: "🏭";
-  font-size: 1.3rem;
-  line-height: 1;
-}
-
-.mock-road-h {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 28px;
-  background: #ffffff;
-  border-top: 1px solid #cbd5e1;
-  border-bottom: 1px solid #cbd5e1;
-  display: flex;
-  align-items: center;
-  padding-left: 25%;
-  font-size: 0.75rem;
-  color: #64748b;
-  z-index: 2;
-}
-
-.mock-road-v {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 26px;
-  background: #ffffff;
-  border-left: 1px solid #cbd5e1;
-  border-right: 1px solid #cbd5e1;
-  writing-mode: vertical-rl;
-  display: flex;
-  align-items: center;
-  padding-top: 15%;
-  font-size: 0.75rem;
-  color: #64748b;
-  z-index: 2;
-}
-
-.map-marker {
-  position: absolute;
-  transform: translate(-50%, -100%);
+/* SVG стили */
+.building-shape {
+  fill: var(--building-fill);
+  stroke: var(--building-stroke);
+  stroke-width: 1.8;
   cursor: pointer;
-  z-index: 3;
-  transition: transform 0.15s;
+  transition: fill 0.15s, stroke 0.15s;
 }
 
-.map-marker:hover, .map-marker.selected {
-  transform: translate(-50%, -100%) scale(1.15);
-  z-index: 4;
+.building-shape:hover {
+  fill: var(--building-hover);
+  stroke: #334155;
 }
 
-.marker-pin {
-  padding: 5px 10px;
-  border-radius: 8px;
-  color: #fff;
+.building-shape.selected {
+  fill: var(--building-selected);
+  stroke: #0f172a;
+  stroke-width: 2.5;
+}
+
+.road-label {
+  font-size: 11px;
   font-weight: 700;
-  font-size: 0.85rem;
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
-  border: 2px solid #fff;
-  white-space: nowrap;
+  fill: #64748b;
+  letter-spacing: 1px;
+  pointer-events: none;
 }
 
-.add-hint {
-  position: absolute;
-  bottom: 24px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: #1e293b;
-  color: #fff;
-  padding: 10px 20px;
-  border-radius: 24px;
-  font-size: 0.9rem;
-  z-index: 10;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+.zone-label {
+  font-size: 12px;
+  font-weight: 700;
+  fill: #5f7a68;
+  letter-spacing: 0.8px;
+  pointer-events: none;
 }
 
-@media (max-width: 768px) {
-  .app-container {
-    flex-direction: column-reverse;
-  }
-  .sidebar {
-    width: 100%;
-    height: 55vh;
-  }
-  .map-area {
-    height: 45vh;
-  }
+.ind-label {
+  font-size: 11px;
+  font-weight: 700;
+  fill: #334155;
+  letter-spacing: 0.5px;
+  pointer-events: none;
+}
+
+.metro-m {
+  font-size: 12px;
+  font-weight: 800;
+  fill: #fff;
+  pointer-events: none;
+}
+
+.metro-label {
+  font-size: 10px;
+  font-weight: 700;
+  fill: #1e293b;
+  pointer-events: none;
 }
