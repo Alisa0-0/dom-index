@@ -2,16 +2,22 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>ДомИндекс — Модель района для предзащиты</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div class="app-container">
-    <aside class="sidebar">
+    <!-- Затемнённый фон под выдвижной панелью на телефоне -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+    <aside id="sidebar" class="sidebar">
       <header class="sidebar-header">
-        <h1>ДомИндекс</h1>
-        <p class="subtitle">Модель района: застройка и два рейтинга</p>
+        <div>
+          <h1>ДомИндекс</h1>
+          <p class="subtitle">Модель района: застройка и два рейтинга</p>
+        </div>
+        <button type="button" id="close-sidebar-btn" class="close-sidebar-btn" aria-label="Закрыть панель">×</button>
       </header>
 
       <div class="tabs">
@@ -20,7 +26,6 @@
       </div>
 
       <section id="tab-rate" class="tab-content active">
-        <!-- Два раздельных рейтинга -->
         <div class="dual-score-grid">
           <div class="score-card">
             <div class="score-circle" id="total-score-badge">0.0</div>
@@ -50,7 +55,6 @@
             <div id="env-context" class="env-context">Выберите дом, чтобы увидеть окружение</div>
           </div>
 
-          <!-- Блок 1: Оценка по критериям -->
           <div class="form-section-title">1. Оценка по критериям (влияет на цвет)</div>
           <div class="sliders-group">
             <div class="slider-item">
@@ -96,7 +100,6 @@
 
           <p class="criteria-expansion-note">список критериев расширится</p>
 
-          <!-- Блок 2: 5-звёздочный рейтинг от комментаторов -->
           <div class="form-section-title">2. Оценка звёздами (для отзывов)</div>
           <div class="form-group">
             <div class="star-picker" id="star-picker" role="group" aria-label="Оценка от 1 до 5 звёзд">
@@ -116,7 +119,7 @@
 
           <div class="form-actions">
             <button type="submit" class="btn btn-primary" id="save-btn">Отправить оценку</button>
-            <button type="button" class="btn btn-secondary" id="reset-btn">Очистить историю</button>
+            <button type="button" class="btn btn-secondary" id="reset-btn">Очистить</button>
           </div>
         </form>
 
@@ -149,6 +152,7 @@
     <main class="map-area">
       <div class="map-toolbar">
         <div class="map-controls">
+          <button type="button" id="mobile-menu-btn" class="ctrl-btn text-btn mobile-only" aria-label="Открыть панель">☰ Дома</button>
           <button id="zoom-in" class="ctrl-btn" title="Приблизить">+</button>
           <button id="zoom-out" class="ctrl-btn" title="Отдалить">−</button>
           <button id="zoom-reset" class="ctrl-btn text-btn" title="Сбросить вид">Сброс</button>
