@@ -10,6 +10,8 @@
   --score-mid: #eab308;
   --score-low: #dc2626;
   --score-zero: #94a3b8;
+  --star-active: #f59e0b;
+  --star-muted: #cbd5e1;
 }
 
 * {
@@ -32,7 +34,7 @@ body {
 }
 
 .sidebar {
-  width: 390px;
+  width: 410px;
   background: var(--bg-panel);
   border-right: 1px solid var(--border);
   display: flex;
@@ -80,7 +82,7 @@ body {
 
 .tab-content {
   display: none;
-  padding: 18px 20px;
+  padding: 16px 18px;
   overflow-y: auto;
   flex: 1;
 }
@@ -89,24 +91,31 @@ body {
   display: block;
 }
 
+/* Два раздельных рейтинга */
+.dual-score-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
 .score-card {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
   background: #f8fafc;
-  padding: 14px;
+  padding: 10px;
   border-radius: 10px;
   border: 1px solid var(--border);
-  margin-bottom: 16px;
 }
 
 .score-circle {
-  width: 54px;
-  height: 54px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   background: var(--score-zero);
   color: #fff;
-  font-size: 1.2rem;
+  font-size: 0.95rem;
   font-weight: 700;
   display: flex;
   align-items: center;
@@ -115,31 +124,53 @@ body {
   transition: background 0.25s;
 }
 
+.stars-circle {
+  background: var(--star-active);
+  font-size: 0.82rem;
+}
+
 .score-info {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
+  min-width: 0;
 }
 
 .score-label {
-  font-size: 0.78rem;
+  font-size: 0.7rem;
   color: var(--text-muted);
+}
+
+.score-info strong {
+  font-size: 0.78rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .reviews-summary {
-  font-size: 0.76rem;
+  font-size: 0.7rem;
   color: var(--text-muted);
 }
 
+.form-section-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--text-muted);
+  margin: 12px 0 8px;
+}
+
 .form-group {
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 
 .form-group label {
   display: block;
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   font-weight: 600;
-  margin-bottom: 6px;
+  margin-bottom: 5px;
 }
 
 input[type="text"], textarea, select {
@@ -158,8 +189,8 @@ input[readonly] {
 }
 
 .env-context {
-  margin-top: 6px;
-  font-size: 0.78rem;
+  margin-top: 5px;
+  font-size: 0.76rem;
   color: var(--text-muted);
   line-height: 1.35;
 }
@@ -167,15 +198,15 @@ input[readonly] {
 .sliders-group {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  margin-bottom: 10px;
+  gap: 9px;
+  margin-bottom: 8px;
 }
 
 .slider-header {
   display: flex;
   justify-content: space-between;
-  font-size: 0.84rem;
-  margin-bottom: 3px;
+  font-size: 0.83rem;
+  margin-bottom: 2px;
 }
 
 .slider-val {
@@ -190,14 +221,50 @@ input[type="range"] {
 }
 
 .criteria-expansion-note {
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   color: var(--text-muted);
   background: #f8fafc;
   border: 1px dashed var(--border);
   border-radius: 6px;
-  padding: 7px 10px;
-  margin-bottom: 14px;
+  padding: 6px 10px;
+  margin-bottom: 10px;
   text-align: center;
+}
+
+/* Выбор 5 звёзд */
+.star-picker {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+
+.star-btn {
+  background: none;
+  border: none;
+  font-size: 1.45rem;
+  line-height: 1;
+  color: var(--star-muted);
+  cursor: pointer;
+  transition: transform 0.1s, color 0.15s;
+}
+
+.star-btn:hover {
+  transform: scale(1.12);
+}
+
+.star-btn.active {
+  color: var(--star-active);
+}
+
+.star-picker-label {
+  margin-left: auto;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-weight: 600;
 }
 
 .form-actions {
@@ -229,10 +296,10 @@ input[type="range"] {
   color: var(--text-main);
 }
 
-/* Отзывы и история оценок */
+/* Отзывы и история */
 .reviews-section {
-  margin-top: 20px;
-  padding-top: 16px;
+  margin-top: 18px;
+  padding-top: 14px;
   border-top: 1px solid var(--border);
 }
 
@@ -240,15 +307,16 @@ input[type="range"] {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
   margin-bottom: 10px;
 }
 
 .reviews-header h2 {
-  font-size: 0.95rem;
+  font-size: 0.94rem;
 }
 
 .reviews-avg-label {
-  font-size: 0.8rem;
+  font-size: 0.74rem;
   font-weight: 700;
   color: var(--text-muted);
   background: #f1f5f9;
@@ -280,14 +348,28 @@ input[type="range"] {
   align-items: center;
   gap: 8px;
   margin-bottom: 5px;
-  font-size: 0.76rem;
+  font-size: 0.75rem;
   color: var(--text-muted);
+}
+
+.review-badges {
+  display: flex;
+  align-items: center;
+  gap: 5px;
 }
 
 .review-score {
   color: #fff;
   font-weight: 700;
-  padding: 2px 7px;
+  padding: 2px 6px;
+  border-radius: 5px;
+}
+
+.review-stars {
+  color: #b45309;
+  background: #fef3c7;
+  font-weight: 700;
+  padding: 2px 6px;
   border-radius: 5px;
 }
 
@@ -329,17 +411,27 @@ input[type="range"] {
 }
 
 .house-item-meta {
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   color: var(--text-muted);
 }
 
+.house-badges-group {
+  display: flex;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
 .house-badge {
-  padding: 3px 8px;
+  padding: 3px 7px;
   border-radius: 6px;
   color: #fff;
   font-weight: 700;
-  font-size: 0.8rem;
-  flex-shrink: 0;
+  font-size: 0.78rem;
+}
+
+.house-badge.star-badge {
+  background: #fef3c7;
+  color: #b45309;
 }
 
 .map-area {
