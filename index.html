@@ -3,28 +3,30 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ДомИндекс — Оценка благоприятности домов</title>
+  <title>ДомИндекс — Модель района для предзащиты</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div class="app-container">
+    <!-- Боковая панель -->
     <aside class="sidebar">
       <header class="sidebar-header">
         <h1>ДомИндекс</h1>
-        <p class="subtitle">Оценка комфорта городской среды</p>
+        <p class="subtitle">Прототип модели городского района</p>
       </header>
 
       <div class="tabs">
-        <button class="tab-btn active" data-tab="rate">Оценка дома</button>
+        <button class="tab-btn active" data-tab="rate">Карточка дома</button>
         <button class="tab-btn" data-tab="list">Все дома (<span id="houses-count">0</span>)</button>
       </div>
 
+      <!-- Вкладка 1: Карточка и оценка дома -->
       <section id="tab-rate" class="tab-content active">
         <div class="score-card">
-          <div class="score-circle" id="total-score-badge">7.0</div>
+          <div class="score-circle" id="total-score-badge">0.0</div>
           <div class="score-info">
             <span class="score-label">Индекс благоприятности</span>
-            <strong id="score-verdict">Хорошие условия</strong>
+            <strong id="score-verdict">Не оценено</strong>
           </div>
         </div>
 
@@ -32,106 +34,256 @@
           <input type="hidden" id="house-id">
 
           <div class="form-group">
-            <label for="house-address">Адрес или название дома</label>
-            <input type="text" id="house-address" placeholder="Например: ул. Парковая, 12" required>
+            <label for="house-address">Адрес выбранного дома</label>
+            <input type="text" id="house-address" placeholder="Нажмите на любой дом на карте" readonly>
           </div>
 
           <div class="sliders-group">
             <div class="slider-item">
               <div class="slider-header">
                 <label for="crit-eco">Экология и зелень</label>
-                <span class="slider-val" id="val-eco">7</span>
+                <span class="slider-val" id="val-eco">0</span>
               </div>
-              <input type="range" id="crit-eco" min="1" max="10" value="7">
+              <input type="range" id="crit-eco" min="0" max="10" value="0">
             </div>
 
             <div class="slider-item">
               <div class="slider-header">
                 <label for="crit-transport">Транспортная доступность</label>
-                <span class="slider-val" id="val-transport">7</span>
+                <span class="slider-val" id="val-transport">0</span>
               </div>
-              <input type="range" id="crit-transport" min="1" max="10" value="7">
+              <input type="range" id="crit-transport" min="0" max="10" value="0">
             </div>
 
             <div class="slider-item">
               <div class="slider-header">
                 <label for="crit-infra">Инфраструктура (школы, магазины)</label>
-                <span class="slider-val" id="val-infra">7</span>
+                <span class="slider-val" id="val-infra">0</span>
               </div>
-              <input type="range" id="crit-infra" min="1" max="10" value="7">
+              <input type="range" id="crit-infra" min="0" max="10" value="0">
             </div>
 
             <div class="slider-item">
               <div class="slider-header">
                 <label for="crit-quiet">Тишина и безопасность</label>
-                <span class="slider-val" id="val-quiet">7</span>
+                <span class="slider-val" id="val-quiet">0</span>
               </div>
-              <input type="range" id="crit-quiet" min="1" max="10" value="7">
+              <input type="range" id="crit-quiet" min="0" max="10" value="0">
             </div>
 
             <div class="slider-item">
               <div class="slider-header">
                 <label for="crit-building">Состояние дома и двора</label>
-                <span class="slider-val" id="val-building">7</span>
+                <span class="slider-val" id="val-building">0</span>
               </div>
-              <input type="range" id="crit-building" min="1" max="10" value="7">
+              <input type="range" id="crit-building" min="0" max="10" value="0">
             </div>
           </div>
 
           <p class="criteria-expansion-note">список критериев расширится</p>
 
           <div class="form-group">
-            <label for="house-notes">Заметки</label>
-            <textarea id="house-notes" rows="2" placeholder="Шум от дороги, состояние подъезда, парковка..."></textarea>
+            <label for="house-notes">Заметки по объекту</label>
+            <textarea id="house-notes" rows="2" placeholder="Особенности расположения, шум, вид из окон..."></textarea>
           </div>
 
           <div class="form-actions">
-            <button type="submit" class="btn btn-primary" id="save-btn">Сохранить оценку</button>
-            <button type="button" class="btn btn-danger hidden" id="delete-btn">Удалить</button>
+            <button type="submit" class="btn btn-primary" id="save-btn">Сохранить данные</button>
           </div>
         </form>
       </section>
 
+      <!-- Вкладка 2: Список всех домов района -->
       <section id="tab-list" class="tab-content">
         <div class="filter-bar">
           <input type="text" id="search-input" placeholder="Поиск по адресу...">
-          <select id="filter-rating">
-            <option value="all">Все оценки</option>
-            <option value="high">Высокий (8.0+)</option>
-            <option value="mid">Средний (5.0–7.9)</option>
-            <option value="low">Низкий (&lt; 5.0)</option>
-          </select>
         </div>
         <div id="houses-list" class="houses-list"></div>
       </section>
     </aside>
 
+    <!-- Область интерактивной 2D-карты -->
     <main class="map-area">
       <div class="map-toolbar">
-        <button id="add-mode-btn" class="btn btn-accent">+ Добавить дом на карту</button>
-        <div class="map-placeholder-notice">
-          <span class="dot"></span> Режим макета: реальная карта будет подключена позже
+        <div class="map-controls">
+          <button id="zoom-in" class="ctrl-btn" title="Приблизить">+</button>
+          <button id="zoom-out" class="ctrl-btn" title="Отдалить">−</button>
+          <button id="zoom-reset" class="ctrl-btn text-btn" title="Сбросить вид">Сброс</button>
+        </div>
+
+        <div class="map-legend">
+          <span class="legend-item"><i class="lg-house"></i> Дома (серый режим)</span>
+          <span class="legend-item"><i class="lg-park"></i> Парки</span>
+          <span class="legend-item"><i class="lg-metro"></i> Метро</span>
+          <span class="legend-item"><i class="lg-ind"></i> Промзоны и влияние</span>
         </div>
       </div>
 
-      <div id="map-container" class="map-canvas">
-        <div class="map-grid"></div>
-        <div class="mock-river"></div>
-        <div class="mock-park" style="top: 16%; left: 20%; width: 200px; height: 150px;">Городской парк</div>
-        <div class="mock-park" style="bottom: 14%; left: 24%; width: 170px; height: 135px;">Сквер</div>
-        <div class="mock-factory" style="top: 66%; right: 6%; width: 150px; height: 105px;">Завод</div>
-        <div class="mock-road-h" style="top: 48%;">Проспект Мира</div>
-        <div class="mock-road-v" style="left: 55%;">ул. Центральная</div>
+      <div id="map-viewport" class="map-viewport">
+        <svg id="district-map" viewBox="0 0 1600 1100" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <!-- Штриховка для промзон -->
+            <pattern id="hatch-ind" width="14" height="14" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+              <line x1="0" y1="0" x2="0" y2="14" stroke="#94a3b8" stroke-width="2" />
+            </pattern>
+            <!-- Паттерн мелкой сетки подложки -->
+            <pattern id="grid-bg" width="40" height="40" patternUnits="userSpaceOnUse">
+              <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#e2e8f0" stroke-width="0.8"/>
+            </pattern>
+          </defs>
 
-        <div id="markers-layer"></div>
-      </div>
+          <!-- Подложка района -->
+          <rect width="1600" height="1100" fill="#eef1f5" />
+          <rect width="1600" height="1100" fill="url(#grid-bg)" />
 
-      <div id="add-hint" class="add-hint hidden">
-        Кликните в любое место на карте, чтобы поставить метку дома (Esc — отмена)
-      </div>
-    </main>
-  </div>
+          <!-- Жилые кварталы (подложки под группами домов) -->
+          <g class="city-blocks" fill="#e5e9f0" stroke="#d5dbe4" stroke-width="1">
+            <rect x="70" y="90" width="320" height="310" rx="14" />
+            <rect x="440" y="90" width="300" height="310" rx="14" />
+            <rect x="790" y="90" width="310" height="310" rx="14" />
+            <rect x="1150" y="90" width="380" height="310" rx="14" />
 
-  <script src="script.js"></script>
-</body>
-</html>
+            <rect x="70" y="450" width="320" height="270" rx="14" />
+            <rect x="440" y="450" width="300" height="270" rx="14" />
+            <rect x="790" y="450" width="310" height="270" rx="14" />
+            <rect x="1150" y="450" width="380" height="270" rx="14" />
+
+            <rect x="70" y="770" width="320" height="260" rx="14" />
+            <rect x="440" y="770" width="300" height="260" rx="14" />
+            <rect x="790" y="770" width="310" height="260" rx="14" />
+            <rect x="1150" y="770" width="380" height="260" rx="14" />
+          </g>
+
+          <!-- Парковые зоны -->
+          <g class="parks">
+            <!-- Парк 1: Центральный парк -->
+            <path d="M 455 465 L 725 465 Q 730 580 720 705 L 455 705 Z" fill="#d8e3dc" stroke="#b3c7ba" stroke-width="2" />
+            <circle cx="510" cy="520" r="24" fill="#c5d6cb" />
+            <circle cx="670" cy="515" r="28" fill="#c5d6cb" />
+            <circle cx="585" cy="645" r="30" fill="#c5d6cb" />
+            <circle cx="520" cy="635" r="18" fill="#c5d6cb" />
+            <path d="M 455 585 Q 590 560 725 585" fill="none" stroke="#eef1f5" stroke-width="6" />
+            <path d="M 590 465 L 590 705" fill="none" stroke="#eef1f5" stroke-width="5" />
+            <text x="590" y="592" text-anchor="middle" class="zone-label">ЦЕНТРАЛЬНЫЙ ПАРК</text>
+
+            <!-- Парк 2: Северный сквер -->
+            <path d="M 805 105 Q 950 95 1085 110 L 1085 255 Q 950 270 805 250 Z" fill="#d8e3dc" stroke="#b3c7ba" stroke-width="2" />
+            <circle cx="860" cy="160" r="20" fill="#c5d6cb" />
+            <circle cx="1025" cy="190" r="22" fill="#c5d6cb" />
+            <path d="M 805 180 L 1085 180" fill="none" stroke="#eef1f5" stroke-width="4" />
+            <text x="945" y="186" text-anchor="middle" class="zone-label">СЕВЕРНЫЙ СКВЕР</text>
+
+            <!-- Парк 3: Западная роща -->
+            <path d="M 85 470 L 245 470 Q 255 600 220 705 L 85 705 Z" fill="#d8e3dc" stroke="#b3c7ba" stroke-width="2" />
+            <circle cx="135" cy="535" r="22" fill="#c5d6cb" />
+            <circle cx="185" cy="625" r="25" fill="#c5d6cb" />
+            <text x="160" y="590" text-anchor="middle" class="zone-label">ЗАПАДНАЯ РОЩА</text>
+          </g>
+
+          <!-- Промзоны и их зоны влияния (на окраинах) -->
+          <g class="industrial-zones">
+            <!-- Зона влияния: Северо-восток -->
+            <circle cx="1410" cy="190" r="260" fill="rgba(100, 116, 139, 0.10)" stroke="#64748b" stroke-width="1.5" stroke-dasharray="8 6" />
+            <!-- Промзона 1 -->
+            <rect x="1295" y="105" width="220" height="175" rx="6" fill="url(#hatch-ind)" stroke="#64748b" stroke-width="2" />
+            <rect x="1325" y="130" width="90" height="55" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5" />
+            <rect x="1430" y="130" width="60" height="115" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5" />
+            <rect x="1325" y="205" width="85" height="45" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5" />
+            <text x="1405" y="272" text-anchor="middle" class="ind-label">ПРОМЗОНА №1 «ТЭЦ»</text>
+
+            <!-- Зона влияния: Юго-запад -->
+            <circle cx="170" cy="940" r="230" fill="rgba(100, 116, 139, 0.10)" stroke="#64748b" stroke-width="1.5" stroke-dasharray="8 6" />
+            <!-- Промзона 2 -->
+            <rect x="75" y="855" width="195" height="165" rx="6" fill="url(#hatch-ind)" stroke="#64748b" stroke-width="2" />
+            <rect x="95" y="875" width="150" height="55" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5" />
+            <rect x="95" y="945" width="75" height="55" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5" />
+            <circle cx="215" cy="972" r="22" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5" />
+            <text x="172" y="1014" text-anchor="middle" class="ind-label">ПРОМЗОНА №2 «ЗАВОД»</text>
+          </g>
+
+          <!-- Дорожная сеть (главные проспекты, улицы, кольца) -->
+          <g class="roads">
+            <!-- Обводка дорог -->
+            <g stroke="#cbd5e1" stroke-linecap="square" fill="none">
+              <!-- Горизонтальные магистрали -->
+              <line x1="0" y1="65" x2="1600" y2="65" stroke-width="34" />
+              <line x1="0" y1="425" x2="1600" y2="425" stroke-width="44" />
+              <line x1="0" y1="745" x2="1600" y2="745" stroke-width="38" />
+              <line x1="0" y1="1055" x2="1600" y2="1055" stroke-width="30" />
+
+              <!-- Вертикальные улицы -->
+              <line x1="45" y1="0" x2="45" y2="1100" stroke-width="30" />
+              <line x1="415" y1="0" x2="415" y2="1100" stroke-width="42" />
+              <line x1="765" y1="0" x2="765" y2="1100" stroke-width="44" />
+              <line x1="1125" y1="0" x2="1125" y2="1100" stroke-width="36" />
+              <line x1="1555" y1="0" x2="1555" y2="1100" stroke-width="30" />
+
+              <!-- Второстепенные внутриквартальные проезды -->
+              <line x1="255" y1="65" x2="255" y2="425" stroke-width="18" />
+              <line x1="950" y1="425" x2="950" y2="1055" stroke-width="18" />
+              <line x1="1125" y1="585" x2="1555" y2="585" stroke-width="18" />
+
+              <!-- Кольца (круговые развязки) -->
+              <circle cx="765" cy="425" r="56" stroke-width="38" />
+              <circle cx="415" cy="745" r="46" stroke-width="34" />
+            </g>
+
+            <!-- Белое полотно дорог -->
+            <g stroke="#ffffff" stroke-linecap="square" fill="none">
+              <line x1="0" y1="65" x2="1600" y2="65" stroke-width="28" />
+              <line x1="0" y1="425" x2="1600" y2="425" stroke-width="38" />
+              <line x1="0" y1="745" x2="1600" y2="745" stroke-width="32" />
+              <line x1="0" y1="1055" x2="1600" y2="1055" stroke-width="24" />
+
+              <line x1="45" y1="0" x2="45" y2="1100" stroke-width="24" />
+              <line x1="415" y1="0" x2="415" y2="1100" stroke-width="36" />
+              <line x1="765" y1="0" x2="765" y2="1100" stroke-width="38" />
+              <line x1="1125" y1="0" x2="1125" y2="1100" stroke-width="30" />
+              <line x1="1555" y1="0" x2="1555" y2="1100" stroke-width="24" />
+
+              <line x1="255" y1="65" x2="255" y2="425" stroke-width="14" />
+              <line x1="950" y1="425" x2="950" y2="1055" stroke-width="14" />
+              <line x1="1125" y1="585" x2="1555" y2="585" stroke-width="14" />
+
+              <circle cx="765" cy="425" r="56" stroke-width="32" />
+              <circle cx="415" cy="745" r="46" stroke-width="28" />
+            </g>
+
+            <!-- Осевая разметка на главных проспектах -->
+            <g stroke="#e2e8f0" stroke-width="2" stroke-dasharray="14 12" fill="none">
+              <line x1="0" y1="425" x2="1600" y2="425" />
+              <line x1="0" y1="745" x2="1600" y2="745" />
+              <line x1="415" y1="0" x2="415" y2="1100" />
+              <line x1="765" y1="0" x2="765" y2="1100" />
+            </g>
+
+            <!-- Островки внутри колец -->
+            <circle cx="765" cy="425" r="32" fill="#d8e3dc" stroke="#b3c7ba" stroke-width="2" />
+            <circle cx="415" cy="745" r="26" fill="#d8e3dc" stroke="#b3c7ba" stroke-width="2" />
+
+            <!-- Названия улиц -->
+            <text x="230" y="429" text-anchor="middle" class="road-label">ПР. МИРА</text>
+            <text x="1340" y="429" text-anchor="middle" class="road-label">ПР. МИРА</text>
+            <text x="945" y="749" text-anchor="middle" class="road-label">ЮЖНОЕ ШОССЕ</text>
+            <text x="585" y="69" text-anchor="middle" class="road-label">СЕВЕРНАЯ УЛ.</text>
+            <text x="419" y="250" text-anchor="middle" class="road-label" transform="rotate(-90 419 250)">УЛ. ЛЕНИНА</text>
+            <text x="769" y="600" text-anchor="middle" class="road-label" transform="rotate(-90 769 600)">ЦЕНТРАЛЬНЫЙ ПР.</text>
+            <text x="1129" y="260" text-anchor="middle" class="road-label" transform="rotate(-90 1129 260)">ВОСТОЧНАЯ УЛ.</text>
+          </g>
+
+          <!-- Слой с домами (генерируется через script.js из реальных SVG-форм) -->
+          <g id="buildings-layer"></g>
+
+          <!-- Станции метро -->
+          <g class="metro-stations">
+            <g class="metro-node" transform="translate(765, 425)">
+              <circle r="13" fill="#334155" stroke="#fff" stroke-width="2.5" />
+              <text y="4.5" text-anchor="middle" class="metro-m">M</text>
+              <rect x="-52" y="-32" width="104" height="17" rx="4" fill="rgba(255,255,255,0.92)" />
+              <text y="-20" text-anchor="middle" class="metro-label">Площадь Мира</text>
+            </g>
+
+            <g class="metro-node" transform="translate(415, 745)">
+              <circle r="13" fill="#334155" stroke="#fff" stroke-width="2.5" />
+              <text y="4.5" text-anchor="middle" class="metro-m">M</text>
+              <rect x="-38" y="16" width="76" height="17" rx="4" fill="rgba(255,255,255,0.92)" />
