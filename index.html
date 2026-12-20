@@ -11,7 +11,7 @@
     <aside class="sidebar">
       <header class="sidebar-header">
         <h1>ДомИндекс</h1>
-        <p class="subtitle">Модель района: застройка и индекс</p>
+        <p class="subtitle">Модель района: застройка и два рейтинга</p>
       </header>
 
       <div class="tabs">
@@ -20,12 +20,24 @@
       </div>
 
       <section id="tab-rate" class="tab-content active">
-        <div class="score-card">
-          <div class="score-circle" id="total-score-badge">0.0</div>
-          <div class="score-info">
-            <span class="score-label">Средний индекс благоприятности</span>
-            <strong id="score-verdict">Не оценено</strong>
-            <small id="reviews-summary" class="reviews-summary">Оценок и отзывов: 0</small>
+        <!-- Два раздельных рейтинга -->
+        <div class="dual-score-grid">
+          <div class="score-card">
+            <div class="score-circle" id="total-score-badge">0.0</div>
+            <div class="score-info">
+              <span class="score-label">По критериям</span>
+              <strong id="score-verdict">Не оценено</strong>
+              <small id="criteria-count-label" class="reviews-summary">Оценок: 0</small>
+            </div>
+          </div>
+
+          <div class="score-card stars-card">
+            <div class="score-circle stars-circle" id="stars-avg-badge">0.0★</div>
+            <div class="score-info">
+              <span class="score-label">От комментаторов</span>
+              <strong id="stars-verdict">Нет отзывов</strong>
+              <small id="stars-count-label" class="reviews-summary">Отзывов: 0</small>
+            </div>
           </div>
         </div>
 
@@ -38,6 +50,8 @@
             <div id="env-context" class="env-context">Выберите дом, чтобы увидеть окружение</div>
           </div>
 
+          <!-- Блок 1: Оценка по критериям -->
+          <div class="form-section-title">1. Оценка по критериям (влияет на цвет)</div>
           <div class="sliders-group">
             <div class="slider-item">
               <div class="slider-header">
@@ -82,6 +96,19 @@
 
           <p class="criteria-expansion-note">список критериев расширится</p>
 
+          <!-- Блок 2: 5-звёздочный рейтинг от комментаторов -->
+          <div class="form-section-title">2. Оценка звёздами (для отзывов)</div>
+          <div class="form-group">
+            <div class="star-picker" id="star-picker" role="group" aria-label="Оценка от 1 до 5 звёзд">
+              <button type="button" class="star-btn" data-star="1" aria-label="1 звезда">★</button>
+              <button type="button" class="star-btn" data-star="2" aria-label="2 звезды">★</button>
+              <button type="button" class="star-btn" data-star="3" aria-label="3 звезды">★</button>
+              <button type="button" class="star-btn" data-star="4" aria-label="4 звезды">★</button>
+              <button type="button" class="star-btn" data-star="5" aria-label="5 звёзд">★</button>
+              <span class="star-picker-label" id="star-picker-label">Без звёзд</span>
+            </div>
+          </div>
+
           <div class="form-group">
             <label for="house-notes">Новый отзыв / заметка</label>
             <textarea id="house-notes" rows="2" placeholder="Напишите отзыв об этом доме..."></textarea>
@@ -96,7 +123,7 @@
         <div class="reviews-section">
           <div class="reviews-header">
             <h2>Отзывы и оценки</h2>
-            <span id="reviews-avg-label" class="reviews-avg-label">ср. 0.0</span>
+            <span id="reviews-avg-label" class="reviews-avg-label">критерии: 0.0 · ★ 0.0</span>
           </div>
           <div id="reviews-list" class="reviews-list">
             <p class="reviews-empty">Выберите дом на карте, чтобы посмотреть отзывы.</p>
