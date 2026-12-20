@@ -87,40 +87,40 @@ const DISTRICT_BUILDINGS = [
     path: 'M 1178 886 H 1420 V 1008 H 1368 V 932 H 1230 V 1008 H 1178 Z' }
 ];
 
-// Стартовые отправки (несколько оценок и отзывов на доме для демонстрации среднего)
+// Стартовые данные: отдельно scores (критерии 0-10) и stars (отзыв 1-5 звёзд)
 const INITIAL_REVIEWS = {
   b9: [
-    { scores: { eco: 9, transport: 8, infra: 9, quiet: 8, building: 9 }, comment: 'Отличный вид на парк, чистый двор.', date: '10.12.2026' },
-    { scores: { eco: 9, transport: 7, infra: 9, quiet: 8, building: 8 }, comment: 'Иногда не хватает мест на парковке вечером.', date: '15.12.2026' }
+    { scores: { eco: 9, transport: 8, infra: 9, quiet: 8, building: 9 }, stars: 5, comment: 'Отличный вид на парк, чистый двор.', date: '10.12.2026' },
+    { scores: { eco: 9, transport: 7, infra: 9, quiet: 8, building: 8 }, stars: 4, comment: 'Иногда не хватает мест на парковке вечером.', date: '15.12.2026' }
   ],
   b19: [
-    { scores: { eco: 9, transport: 9, infra: 8, quiet: 8, building: 8 }, comment: 'Рядом метро и зелёная зона.', date: '12.12.2026' }
+    { scores: { eco: 9, transport: 9, infra: 8, quiet: 8, building: 8 }, stars: 5, comment: 'Рядом метро и зелёная зона.', date: '12.12.2026' }
   ],
   b11: [
-    { scores: { eco: 8, transport: 9, infra: 8, quiet: 7, building: 8 }, comment: 'Удобная транспортная развязка.', date: '14.12.2026' }
+    { scores: { eco: 8, transport: 9, infra: 8, quiet: 7, building: 8 }, stars: 4, comment: 'Удобная транспортная развязка.', date: '14.12.2026' }
   ],
   b21: [
-    { scores: { eco: 6, transport: 7, infra: 7, quiet: 6, building: 6 }, comment: 'Обычный квартал, всё рядом.', date: '11.12.2026' }
+    { scores: { eco: 6, transport: 7, infra: 7, quiet: 6, building: 6 }, stars: 3, comment: 'Обычный квартал, всё рядом.', date: '11.12.2026' }
   ],
   b29: [
-    { scores: { eco: 6, transport: 7, infra: 6, quiet: 5, building: 6 }, comment: 'Шумновато от шоссе, но магазины близко.', date: '13.12.2026' }
+    { scores: { eco: 6, transport: 7, infra: 6, quiet: 5, building: 6 }, stars: 4, comment: 'Шумновато от шоссе, но магазины близко.', date: '13.12.2026' }
   ],
   b13: [
-    { scores: { eco: 2, transport: 5, infra: 4, quiet: 2, building: 4 }, comment: 'Чувствуется близость ТЭЦ.', date: '09.12.2026' }
+    { scores: { eco: 2, transport: 5, infra: 4, quiet: 2, building: 4 }, stars: 2, comment: 'Чувствуется близость ТЭЦ.', date: '09.12.2026' }
   ],
   b14: [
-    { scores: { eco: 3, transport: 5, infra: 4, quiet: 3, building: 4 }, comment: 'Низкая экология в зоне влияния.', date: '16.12.2026' }
+    { scores: { eco: 3, transport: 5, infra: 4, quiet: 3, building: 4 }, stars: 2, comment: 'Низкая экология в зоне влияния.', date: '16.12.2026' }
   ],
   b27: [
-    { scores: { eco: 2, transport: 6, infra: 4, quiet: 2, building: 4 }, comment: 'Близко к промзоне №2.', date: '14.12.2026' }
+    { scores: { eco: 2, transport: 6, infra: 4, quiet: 2, building: 4 }, stars: 2, comment: 'Близко к промзоне №2.', date: '14.12.2026' }
   ],
   b28: [
-    { scores: { eco: 2, transport: 4, infra: 3, quiet: 2, building: 3 }, comment: 'Нужно улучшать благоустройство и воздух.', date: '17.12.2026' }
+    { scores: { eco: 2, transport: 4, infra: 3, quiet: 2, building: 3 }, stars: 1, comment: 'Нужно улучшать благоустройство и воздух.', date: '17.12.2026' }
   ]
 };
 
 const criteriaIds = ['eco', 'transport', 'infra', 'quiet', 'building'];
-const STORAGE_KEY = 'city_district_v5';
+const STORAGE_KEY = 'city_district_v6';
 
 function loadHousesState() {
   const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
@@ -138,6 +138,7 @@ function loadHousesState() {
           quiet: Number(r.scores?.quiet || 0),
           building: Number(r.scores?.building || 0)
         },
+        stars: Number(r.stars || 0),
         comment: String(r.comment || ''),
         date: String(r.date || '')
       }))
@@ -145,26 +146,47 @@ function loadHousesState() {
   });
 }
 
+function saveToStorage() {
+  const data = {};
+  houses.forEach(h => {
+    data[h.id] = { reviews: h.reviews };
+  });
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
 let houses = loadHousesState();
 let selectedHouseId = null;
+let selectedStars = 0;
 
 const buildingsLayer = document.getElementById('buildings-layer');
 const houseForm = document.getElementById('house-form');
 const housesListEl = document.getElementById('houses-list');
 const housesCountEl = document.getElementById('houses-count');
 const reviewsListEl = document.getElementById('reviews-list');
-const reviewsSummaryEl = document.getElementById('reviews-summary');
+const criteriaCountLabelEl = document.getElementById('criteria-count-label');
+const starsCountLabelEl = document.getElementById('stars-count-label');
 const reviewsAvgLabelEl = document.getElementById('reviews-avg-label');
+const starButtons = document.querySelectorAll('.star-btn');
+const starPickerLabelEl = document.getElementById('star-picker-label');
 
+// Расчёт среднего по критериям (0-10)
 function calculateCriteriaAverage(scores) {
   const sum = criteriaIds.reduce((acc, id) => acc + Number(scores[id] || 0), 0);
   return sum / criteriaIds.length;
 }
 
-function calculateHouseAverage(house) {
+function calculateHouseCriteriaAverage(house) {
   if (!house.reviews || house.reviews.length === 0) return 0;
   const total = house.reviews.reduce((acc, rev) => acc + calculateCriteriaAverage(rev.scores), 0);
   return Number((total / house.reviews.length).toFixed(1));
+}
+
+// Расчёт среднего 5-звёздочного рейтинга от комментаторов
+function calculateHouseStarsStats(house) {
+  const rated = (house.reviews || []).filter(r => r.stars >= 1 && r.stars <= 5);
+  if (rated.length === 0) return { avg: 0, count: 0 };
+  const sum = rated.reduce((acc, r) => acc + r.stars, 0);
+  return { avg: Number((sum / rated.length).toFixed(1)), count: rated.length };
 }
 
 function getScoreColor(avg) {
@@ -195,6 +217,22 @@ function escapeHtml(text) {
   return div.innerHTML;
 }
 
+function updateStarPickerUI() {
+  starButtons.forEach(btn => {
+    const val = Number(btn.dataset.star);
+    btn.classList.toggle('active', val <= selectedStars);
+  });
+  starPickerLabelEl.textContent = selectedStars > 0 ? `${selectedStars} из 5` : 'Без звёзд';
+}
+
+starButtons.forEach(btn => {
+  btn.addEventListener('click', () => {
+    const val = Number(btn.dataset.star);
+    selectedStars = selectedStars === val ? 0 : val;
+    updateStarPickerUI();
+  });
+});
+
 function updateSliderLabels() {
   criteriaIds.forEach(id => {
     const val = Number(document.getElementById(`crit-${id}`).value);
@@ -203,31 +241,43 @@ function updateSliderLabels() {
 }
 
 function renderHouseSummary(house) {
-  const badge = document.getElementById('total-score-badge');
-  const verdict = document.getElementById('score-verdict');
+  const criteriaBadge = document.getElementById('total-score-badge');
+  const criteriaVerdict = document.getElementById('score-verdict');
+  const starsBadge = document.getElementById('stars-avg-badge');
+  const starsVerdict = document.getElementById('stars-verdict');
 
   if (!house) {
-    badge.textContent = '0.0';
-    badge.style.background = getScoreColor(0);
-    verdict.textContent = 'Не оценено';
-    reviewsSummaryEl.textContent = 'Оценок и отзывов: 0';
-    reviewsAvgLabelEl.textContent = 'ср. 0.0';
+    criteriaBadge.textContent = '0.0';
+    criteriaBadge.style.background = getScoreColor(0);
+    criteriaVerdict.textContent = 'Не оценено';
+    criteriaCountLabelEl.textContent = 'Оценок: 0';
+
+    starsBadge.textContent = '0.0★';
+    starsVerdict.textContent = 'Нет отзывов';
+    starsCountLabelEl.textContent = 'Отзывов: 0';
+
+    reviewsAvgLabelEl.textContent = 'критерии: 0.0 · ★ 0.0';
     reviewsListEl.innerHTML = '<p class="reviews-empty">Выберите дом на карте, чтобы посмотреть отзывы.</p>';
     return;
   }
 
-  const avg = calculateHouseAverage(house);
-  const count = house.reviews.length;
-  const textReviewsCount = house.reviews.filter(r => r.comment.trim().length > 0).length;
+  const critAvg = calculateHouseCriteriaAverage(house);
+  const starsStats = calculateHouseStarsStats(house);
+  const totalEntries = house.reviews.length;
 
-  badge.textContent = avg.toFixed(1);
-  badge.style.background = getScoreColor(avg);
-  verdict.textContent = getScoreVerdict(avg);
-  reviewsSummaryEl.textContent = `Оценок: ${count} · Отзывов с текстом: ${textReviewsCount}`;
-  reviewsAvgLabelEl.textContent = `ср. ${avg.toFixed(1)}`;
+  criteriaBadge.textContent = critAvg.toFixed(1);
+  criteriaBadge.style.background = getScoreColor(critAvg);
+  criteriaVerdict.textContent = getScoreVerdict(critAvg);
+  criteriaCountLabelEl.textContent = `Оценок: ${totalEntries}`;
 
-  if (count === 0) {
-    reviewsListEl.innerHTML = '<p class="reviews-empty">Пока нет отправленных оценок и отзывов. Отправьте первый выше.</p>';
+  starsBadge.textContent = `${starsStats.avg.toFixed(1)}★`;
+  starsVerdict.textContent = starsStats.count > 0 ? 'Среднее по звёздам' : 'Нет отзывов';
+  starsCountLabelEl.textContent = `Со звёздами: ${starsStats.count}`;
+
+  reviewsAvgLabelEl.textContent = `критерии: ${critAvg.toFixed(1)} · ★ ${starsStats.avg.toFixed(1)}`;
+
+  if (totalEntries === 0) {
+    reviewsListEl.innerHTML = '<p class="reviews-empty">Пока нет отправленных оценок и отзывов.</p>';
     return;
   }
 
@@ -235,15 +285,21 @@ function renderHouseSummary(house) {
     .reverse()
     .map((rev, idx) => {
       const revAvg = Number(calculateCriteriaAverage(rev.scores).toFixed(1));
-      const num = count - idx;
+      const num = totalEntries - idx;
       const body = rev.comment.trim()
         ? escapeHtml(rev.comment.trim())
         : '<em>Только числовая оценка без текста</em>';
+      const starBadge = rev.stars > 0
+        ? `<span class="review-stars">${'★'.repeat(rev.stars)}${'☆'.repeat(5 - rev.stars)}</span>`
+        : '';
       return `
         <div class="review-card">
           <div class="review-meta">
             <span>#${num}${rev.date ? ` · ${escapeHtml(rev.date)}` : ''}</span>
-            <span class="review-score" style="background: ${getScoreColor(revAvg)}">${revAvg.toFixed(1)}</span>
+            <div class="review-badges">
+              <span class="review-score" style="background: ${getScoreColor(revAvg)}">${revAvg.toFixed(1)}</span>
+              ${starBadge}
+            </div>
           </div>
           <div class="review-text">${body}</div>
         </div>
@@ -252,17 +308,19 @@ function renderHouseSummary(house) {
     .join('');
 }
 
+// Подсветка домов строго по рейтингу критериев
 function renderBuildings() {
   buildingsLayer.innerHTML = '';
 
   houses.forEach(house => {
-    const avg = calculateHouseAverage(house);
+    const critAvg = calculateHouseCriteriaAverage(house);
+    const starsStats = calculateHouseStarsStats(house);
     const pathEl = document.createElementNS('http://www.w3.org/2000/svg', 'path');
     pathEl.setAttribute('d', house.path);
-    pathEl.setAttribute('fill', getScoreColor(avg));
-    pathEl.setAttribute('fill-opacity', avg === 0 ? '0.55' : '0.85');
+    pathEl.setAttribute('fill', getScoreColor(critAvg));
+    pathEl.setAttribute('fill-opacity', critAvg === 0 ? '0.55' : '0.85');
     pathEl.setAttribute('class', `building-shape ${house.id === selectedHouseId ? 'selected' : ''}`);
-    pathEl.innerHTML = `<title>${house.address} — ср. ${avg.toFixed(1)} (${house.reviews.length} оценок)</title>`;
+    pathEl.innerHTML = `<title>${house.address} — критерии: ${critAvg.toFixed(1)}, звёзды: ${starsStats.avg.toFixed(1)}★</title>`;
 
     pathEl.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -284,6 +342,8 @@ function selectHouse(id) {
   document.getElementById('house-address').value = house.address;
   document.getElementById('env-context').textContent = formatContext(house);
   document.getElementById('house-notes').value = '';
+  selectedStars = 0;
+  updateStarPickerUI();
 
   const lastScores = house.reviews.length
     ? house.reviews[house.reviews.length - 1].scores
@@ -305,7 +365,7 @@ function renderHousesList() {
 
   const filtered = houses.filter(h => {
     if (!h.address.toLowerCase().includes(search)) return false;
-    const avg = calculateHouseAverage(h);
+    const avg = calculateHouseCriteriaAverage(h);
     if (filter === 'high') return avg >= 8.0;
     if (filter === 'mid') return avg >= 5.0 && avg < 8.0;
     if (filter === 'low') return avg > 0 && avg < 5.0;
@@ -317,28 +377,23 @@ function renderHousesList() {
   housesListEl.innerHTML = '';
 
   filtered.forEach(house => {
-    const avg = calculateHouseAverage(house);
-    const count = house.reviews.length;
+    const critAvg = calculateHouseCriteriaAverage(house);
+    const starsStats = calculateHouseStarsStats(house);
     const item = document.createElement('div');
     item.className = `house-item ${house.id === selectedHouseId ? 'active' : ''}`;
     item.innerHTML = `
       <div>
         <span class="house-item-title">${escapeHtml(house.address)}</span>
-        <span class="house-item-meta">оценок: ${count}</span>
+        <span class="house-item-meta">оценок: ${house.reviews.length}</span>
       </div>
-      <span class="house-badge" style="background: ${getScoreColor(avg)}">${avg.toFixed(1)}</span>
+      <div class="house-badges-group">
+        <span class="house-badge" style="background: ${getScoreColor(critAvg)}" title="Рейтинг по критериям">${critAvg.toFixed(1)}</span>
+        <span class="house-badge star-badge" title="Средняя оценка звёздами">${starsStats.avg.toFixed(1)}★</span>
+      </div>
     `;
     item.addEventListener('click', () => selectHouse(house.id));
     housesListEl.appendChild(item);
   });
-}
-
-function saveToStorage() {
-  const data = {};
-  houses.forEach(h => {
-    data[h.id] = { reviews: h.reviews };
-  });
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
 }
 
 criteriaIds.forEach(id => {
@@ -359,8 +414,10 @@ houseForm.addEventListener('submit', (e) => {
   const comment = document.getElementById('house-notes').value.trim();
   const date = new Date().toLocaleDateString('ru-RU');
 
-  house.reviews.push({ scores, comment, date });
+  house.reviews.push({ scores, stars: selectedStars, comment, date });
   document.getElementById('house-notes').value = '';
+  selectedStars = 0;
+  updateStarPickerUI();
 
   saveToStorage();
   renderHouseSummary(house);
@@ -373,6 +430,8 @@ document.getElementById('reset-btn').addEventListener('click', () => {
     document.getElementById(`crit-${id}`).value = 0;
   });
   document.getElementById('house-notes').value = '';
+  selectedStars = 0;
+  updateStarPickerUI();
   updateSliderLabels();
 
   if (!selectedHouseId) return;
@@ -452,6 +511,7 @@ window.addEventListener('mouseup', () => {
 });
 
 updateSliderLabels();
+updateStarPickerUI();
 renderHouseSummary(null);
 renderBuildings();
 renderHousesList();
